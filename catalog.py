@@ -71,7 +71,8 @@ def validate(m):
             require(m['id'] == '4x-ultrasharp-v2-lite' and m['license'] == 'CC-BY-NC-SA-4.0', 'Lite policy')
             require(url and re.fullmatch(r'https://huggingface\.co/Kim2091/UltraSharpV2/resolve/[a-f0-9]{40}/4x-UltraSharpV2_Lite_fp32_op17\.onnx', url), 'author ONNX required')
         else:
-            require(arch == 'SPAN' and m['id'] == '4x-nomos8k-span' and url is None, 'unsupported architecture/source')
+            require(arch == 'SPAN' and m['id'] == '4x-nomos8k-span' and m['license'] == 'CC-BY-4.0', 'SPAN policy')
+            require(url and re.fullmatch(r'https://drive\.usercontent\.google\.com/download\?id=[A-Za-z0-9_-]+&export=download&confirm=t', url), 'expected pinned Drive asset')
     if m['status'] == 'blocked':
         require(m['reason'], 'missing blocker')
     else:

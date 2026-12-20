@@ -29,8 +29,12 @@ jobs:
       - id: plan
         run: python release.py plan --ids "$IDS" >> "$GITHUB_OUTPUT"
       - run: python -m pip install -r cpu.txt
-      - if: steps.plan.outputs.rrdb == 'true'
+      - if: steps.plan.outputs.torch == 'true'
         run: python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+      - if: steps.plan.outputs.span == 'true'
+        run: |
+          python -m pip install torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install spandrel==0.4.1
       - run: python release.py build --fetch --ids "$IDS"
       - id: upload
         uses: actions/upload-artifact@v4

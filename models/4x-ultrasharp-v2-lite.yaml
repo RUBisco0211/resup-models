@@ -16,9 +16,9 @@ allow_coreml: false
 source: https://huggingface.co/Kim2091/UltraSharpV2/resolve/0d73a3fcc798ad4bc612db25bd30c18680265809/4x-UltraSharpV2_Lite_fp32_op17.onnx
 source_sha256: ba692ad6c7b59bdebbaa9951c9ef5295a6d69e7444f1c46824c3cafdaab067a8
 license: CC-BY-NC-SA-4.0
-source_review: null
-artifact_review: null
+source_review: https://huggingface.co/Kim2091/UltraSharpV2/tree/0d73a3fcc798ad4bc612db25bd30c18680265809
+artifact_review: https://github.com/RUBisco0211/resup-models/blob/main/PRIVATE-TEST.md
 redistribution_review: null
-notice: null
-status: blocked
-reason: Author LFS digest pinned; review noncommercial distribution, attribution and share-alike terms.
+notice: UltraSharp V2 Lite by Kim2091, unmodified ONNX. https://creativecommons.org/licenses/by-nc-sa/4.0/
+status: candidate
+reason: Private noncommercial tests only. Redistribution not cleared.

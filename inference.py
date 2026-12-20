@@ -60,8 +60,14 @@ def export(m, checkpoint, target):
 
     data = torch.load(checkpoint, map_location='cpu', weights_only=True)
     state = data['params_ema'] if 'params_ema' in data else data['params']
-    model = RRDBNet().float().eval()
-    model.load_state_dict(state, strict=True)
+    if m['architecture'] == 'SPAN':
+        from spandrel import ModelLoader
+        descriptor = ModelLoader().load_from_state_dict(state)
+        require(descriptor.architecture.name == 'SPAN' and descriptor.scale == m['scale'], 'unexpected SPAN')
+        model = descriptor.model.float().eval()
+    else:
+        model = RRDBNet().float().eval()
+        model.load_state_dict(state, strict=True)
     x = torch.from_numpy(sample(m))
     with torch.no_grad():
         reference = model(x).numpy()

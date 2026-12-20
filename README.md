@@ -25,7 +25,7 @@ Lint lists blockers, not approvals. Tests use temporary synthetic bytes for hash
 
 - The three official Real-ESRGAN release paths are candidates. Checkpoint hashes are unknown; repository BSD terms alone do not prove weight rights. RRDBNet uses strict state keys, EMA preferred, CPU weights-only loading, no unsafe fallback. Use an isolated patched environment even with verified inputs.
 - UltraSharp V2 Lite is the author's RealPLKSR ONNX, not DAT2. The pinned HF revision's LFS metadata and license label were checked, not the bytes. Review [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) including noncommercial scope before any distribution. I/O names and tiling are provisional.
-- Nomos8k SPAN needs an exact author source, license and a reviewed adapter. It cannot be enabled by flipping a flag.
+- Nomos8k SPAN uses Spandrel 0.4.1 with torchvision 0.24.1 after weights-only deserialization. For offline builds use weights/4x-nomos8k-span.pth. The pin and license label are from OpenModelDB, not independent permission to redistribute.
 
 After approval to install inference dependencies, install `python -m pip install -r cpu.txt`. For RRDB conversion only, also install `torch==2.9.1` (Linux CPU: add `--index-url https://download.pytorch.org/whl/cpu`). Place approved local originals in `weights/` using the source URL basename.
 

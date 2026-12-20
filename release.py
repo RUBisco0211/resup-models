@@ -31,7 +31,8 @@ def build(models, fetch):
         stage = Path(tmp) / 'assets'
         stage.mkdir()
         for m in models:
-            source = Path('weights') / m['source'].split('/')[-1]
+            filename = m['id'] + '.pth' if m['architecture'] == 'SPAN' else m['source'].split('/')[-1]
+            source = Path('weights') / filename
             if fetch:
                 source = Path(tmp) / source.name
                 with urllib.request.urlopen(m['source'], timeout=120) as response, source.open('xb') as f:
@@ -39,7 +40,7 @@ def build(models, fetch):
             require(sha(source) == m['source_sha256'], f'checkpoint mismatch: {source}')
             target = stage / m['file']
             reference = None
-            if m['architecture'] == 'RRDBNet':
+            if m['architecture'] != 'RealPLKSR':
                 reference = inference.export(m, source, target)
             else:
                 shutil.copyfile(source, target)
@@ -103,7 +104,8 @@ def main():
     if cmd == 'inspect':
         inspect_sources(models)
     elif cmd == 'plan':
-        print('rrdb=' + str(any(m['architecture'] == 'RRDBNet' for m in models)).lower())
+        print('torch=' + str(any(m['architecture'] != 'RealPLKSR' for m in models)).lower())
+        print('span=' + str(any(m['architecture'] == 'SPAN' for m in models)).lower())
     elif cmd == 'build':
         build(models, args.fetch)
     elif cmd == 'verify':
