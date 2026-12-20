@@ -11,7 +11,7 @@ env:
   IDS: ${{ inputs.ids }}
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event.repository.private && github.repository == 'RUBisco0211/resup-models'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -87,6 +87,7 @@ jobs:
       - shell: bash
         run: python release.py package --ids "$IDS" --run "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/attest-build-provenance@v3
+        if: vars.ENABLE_PRIVATE_ATTESTATIONS == 'true'
         with:
           subject-path: dist/*
       - uses: actions/upload-artifact@v4
