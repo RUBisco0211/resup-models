@@ -1,0 +1,24 @@
+id: 4x-nomos8k-span
+name: Nomos8k SPAN otf_strong
+category: general
+scale: 4
+file: 4xNomos8k_span_otf_strong_fp32.onnx
+architecture: SPAN
+blocks: null
+opset: 17
+precision: fp32
+input_name: input
+output_name: output
+fixed_tile_size: 512
+tile_overlap: 16
+pad_multiple: 1
+allow_coreml: false
+source: null
+source_sha256: null
+license: null
+source_review: null
+artifact_review: null
+redistribution_review: null
+notice: null
+status: blocked
+reason: Confirm Phhofm/Phips exact checkpoint, export recipe and redistribution terms (https://github.com/Phhofm/models).

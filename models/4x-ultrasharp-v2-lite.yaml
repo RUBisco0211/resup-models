@@ -1,0 +1,24 @@
+id: 4x-ultrasharp-v2-lite
+name: UltraSharp V2 Lite
+category: sharp
+scale: 4
+file: 4x-UltraSharpV2_Lite_fp32_op17.onnx
+architecture: RealPLKSR
+blocks: null
+opset: 17
+precision: fp32
+input_name: input
+output_name: output
+fixed_tile_size: 256
+tile_overlap: 24
+pad_multiple: 1
+allow_coreml: false
+source: https://huggingface.co/Kim2091/UltraSharpV2/resolve/0d73a3fcc798ad4bc612db25bd30c18680265809/4x-UltraSharpV2_Lite_fp32_op17.onnx
+source_sha256: ba692ad6c7b59bdebbaa9951c9ef5295a6d69e7444f1c46824c3cafdaab067a8
+license: CC-BY-NC-SA-4.0
+source_review: null
+artifact_review: null
+redistribution_review: null
+notice: null
+status: blocked
+reason: Author LFS digest pinned; review noncommercial distribution, attribution and share-alike terms.

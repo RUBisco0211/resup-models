@@ -1,0 +1,24 @@
+id: 2x-realesrgan-x2plus
+name: Real-ESRGAN x2plus
+category: general
+scale: 2
+file: RealESRGAN_x2plus.onnx
+architecture: RRDBNet
+blocks: 23
+opset: 17
+precision: fp32
+input_name: input
+output_name: output
+fixed_tile_size: 512
+tile_overlap: 48
+pad_multiple: 2
+allow_coreml: false
+source: https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth
+source_sha256: null
+license: BSD-3-Clause
+source_review: null
+artifact_review: null
+redistribution_review: null
+notice: null
+status: blocked
+reason: Verify official checkpoint SHA-256 and license coverage for weights and conversions.

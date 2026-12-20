@@ -1,0 +1,24 @@
+id: 4x-realesrgan-x4plus
+name: Real-ESRGAN x4plus
+category: general
+scale: 4
+file: RealESRGAN_x4plus.onnx
+architecture: RRDBNet
+blocks: 23
+opset: 17
+precision: fp32
+input_name: input
+output_name: output
+fixed_tile_size: 256
+tile_overlap: 24
+pad_multiple: 1
+allow_coreml: false
+source: https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+source_sha256: null
+license: BSD-3-Clause
+source_review: null
+artifact_review: null
+redistribution_review: null
+notice: null
+status: blocked
+reason: Verify official checkpoint SHA-256 and license coverage for weights and conversions.

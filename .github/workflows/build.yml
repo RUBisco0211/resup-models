@@ -1,0 +1,97 @@
+name: Build and verify
+'on':
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: Comma-separated IDs (approved for artifact hosting)
+        required: true
+        type: string
+permissions: {}
+env:
+  IDS: ${{ inputs.ids }}
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      asset: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest -v
+      - id: plan
+        run: python release.py plan --ids "$IDS" >> "$GITHUB_OUTPUT"
+      - run: python -m pip install -r cpu.txt
+      - if: steps.plan.outputs.rrdb == 'true'
+        run: python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python release.py build --fetch --ids "$IDS"
+      - id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: unverified-${{ github.run_attempt }}
+          path: dist/*
+          retention-days: 1
+          if-no-files-found: error
+  cpu:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v5
+        with:
+          artifact-ids: ${{ needs.build.outputs.asset }}
+          merge-multiple: true
+          path: dist
+      - run: python -m pip install -r cpu.txt
+      - shell: bash
+        run: python release.py verify --ids "$IDS"
+  candidate:
+    needs: [build, cpu]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v5
+        with:
+          artifact-ids: ${{ needs.build.outputs.asset }}
+          merge-multiple: true
+          path: dist
+      - shell: bash
+        run: python release.py package --ids "$IDS" --run "$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resup-models-candidate-${{ github.run_attempt }}
+          path: dist/*
+          retention-days: 30
+          if-no-files-found: error

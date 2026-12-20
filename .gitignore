@@ -1,0 +1,10 @@
+.pi/
+.local/
+.venv/
+__pycache__/
+dist/
+weights/
+*.pth
+*.onnx*
+*.safetensors
+manifest.json

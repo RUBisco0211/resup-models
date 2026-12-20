@@ -1,0 +1,27 @@
+name: Inspect sources
+'on':
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: Comma-separated IDs (authorize downloading for hashing only)
+        required: true
+        type: string
+permissions: {}
+env:
+  IDS: ${{ inputs.ids }}
+jobs:
+  inspect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python release.py inspect --ids "$IDS" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
