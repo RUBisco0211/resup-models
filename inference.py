@@ -11,6 +11,22 @@ def sample(m):
     return np.random.default_rng(42).random((1, 3, t, t), dtype=np.float32)
 
 
+def span_photo(m):
+    import hashlib
+    import io
+    from pathlib import Path
+    from PIL import Image
+
+    # NASA public-domain astronaut photo, scikit-image v0.24.0.
+    data = Path('fixtures/astronaut.png').read_bytes()
+    require(hashlib.sha256(data).hexdigest() ==
+            '88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5', 'photo checksum')
+    with Image.open(io.BytesIO(data)) as image:
+        n = m['fixed_tile_size']
+        rgb = np.asarray(image.convert('RGB').resize((n, n)), dtype=np.float32)
+    return np.ascontiguousarray(rgb.transpose(2, 0, 1)[None] / 255.0)
+
+
 def export(m, checkpoint, target):
     import torch
     from torch import nn
@@ -70,18 +86,8 @@ def export(m, checkpoint, target):
         model.load_state_dict(state, strict=True)
     x = torch.from_numpy(sample(m))
     with torch.no_grad():
-        if m['architecture'] == 'SPAN':
-            # Probe the original network before export, without clipping or changing its parameters.
-            n = x.shape[-1]
-            ramp = torch.linspace(0, 1, n).expand_as(x).contiguous()
-            for label, probe in [('gray', torch.full_like(x, 0.5)), ('ramp', ramp),
-                                 ('light noise', (0.9 * ramp + 0.1 * x))]:
-                raw = model(probe)
-                expected = torch.nn.functional.interpolate(probe, scale_factor=m['scale'], mode='nearest')
-                print('SPAN reference', label, 'range', raw.min().item(), raw.max().item(),
-                      'MAE vs input', (raw - expected).abs().mean().item(),
-                      'fraction outside [-2,3]', ((raw < -2) | (raw > 3)).float().mean().item(), flush=True)
-        reference = model(x).numpy()
+        reference_input = torch.from_numpy(span_photo(m)) if m['architecture'] == 'SPAN' else x
+        reference = model(reference_input).numpy()
         torch.onnx.export(model, (x,), str(target), input_names=[m['input_name']],
                           output_names=[m['output_name']], opset_version=m['opset'],
                           dynamo=False, external_data=False)
@@ -115,9 +121,14 @@ def check(m, path, reference=None):
     size = m['scale'] * m['fixed_tile_size']
     require(y.shape == (1, 3, size, size) and y.dtype == np.float32, 'wrong output')
     print(m['id'], 'noise range', y.min(), y.max(), 'finite', np.isfinite(y).all(), flush=True)
-    if reference is not None:
-        print('PyTorch range', reference.min(), reference.max(), flush=True)
-    require(np.isfinite(y).all(), 'nonfinite output')
+    require(np.isfinite(y).all() and y.min() < y.max(), 'invalid noise output')
+    if m['architecture'] == 'SPAN':
+        # The original network also overshoots on white noise. Never clip the parity test.
+        if y.min() < -2 or y.max() > 3:
+            print('WARNING: SPAN noise overshoot; fraction outside [-2,3]', np.mean((y < -2) | (y > 3)))
+        y, = session.run([out.name], {inp.name: span_photo(m)})
+        print('SPAN photo range', y.min(), y.max(), flush=True)
+        require(y.shape == (1, 3, size, size) and np.isfinite(y).all(), 'invalid photo output')
     if reference is not None:
         require(reference.shape == y.shape and np.isfinite(reference).all(), 'invalid reference')
         diff = np.abs(reference - y)
@@ -133,4 +144,4 @@ def check(m, path, reference=None):
             'implausible ramp output')
     if reference is not None:
         require(diff.mean() <= 1e-4 and diff.max() <= 1e-2, 'conversion mismatch')
-    require(-2 <= y.min() < y.max() <= 3, 'implausible noise output')
+    require(-2 <= y.min() < y.max() <= 3, 'implausible validation image output')
