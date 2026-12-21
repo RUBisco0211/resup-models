@@ -70,6 +70,17 @@ def export(m, checkpoint, target):
         model.load_state_dict(state, strict=True)
     x = torch.from_numpy(sample(m))
     with torch.no_grad():
+        if m['architecture'] == 'SPAN':
+            # Probe the original network before export, without clipping or changing its parameters.
+            n = x.shape[-1]
+            ramp = torch.linspace(0, 1, n).expand_as(x).contiguous()
+            for label, probe in [('gray', torch.full_like(x, 0.5)), ('ramp', ramp),
+                                 ('light noise', (0.9 * ramp + 0.1 * x))]:
+                raw = model(probe)
+                expected = torch.nn.functional.interpolate(probe, scale_factor=m['scale'], mode='nearest')
+                print('SPAN reference', label, 'range', raw.min().item(), raw.max().item(),
+                      'MAE vs input', (raw - expected).abs().mean().item(),
+                      'fraction outside [-2,3]', ((raw < -2) | (raw > 3)).float().mean().item(), flush=True)
         reference = model(x).numpy()
         torch.onnx.export(model, (x,), str(target), input_names=[m['input_name']],
                           output_names=[m['output_name']], opset_version=m['opset'],
@@ -111,7 +122,7 @@ def check(m, path, reference=None):
         require(reference.shape == y.shape and np.isfinite(reference).all(), 'invalid reference')
         diff = np.abs(reference - y)
         print('MAE', diff.mean(), 'max error', diff.max())
-        require(diff.mean() <= 1e-4 and diff.max() <= 1e-2, 'conversion mismatch')
+        print('fraction outside [-2,3]', np.mean((y < -2) | (y > 3)), flush=True)
     # Check image range separately from the full-amplitude noise stress test.
     ramp = np.linspace(0, 1, m['fixed_tile_size'], dtype=np.float32)
     image = np.empty_like(x)
@@ -120,4 +131,6 @@ def check(m, path, reference=None):
     print(m['id'], 'RGB ramp range', rgb.min(), rgb.max(), flush=True)
     require(rgb.shape == y.shape and np.isfinite(rgb).all() and -2 <= rgb.min() < rgb.max() <= 3,
             'implausible ramp output')
+    if reference is not None:
+        require(diff.mean() <= 1e-4 and diff.max() <= 1e-2, 'conversion mismatch')
     require(-2 <= y.min() < y.max() <= 3, 'implausible noise output')
