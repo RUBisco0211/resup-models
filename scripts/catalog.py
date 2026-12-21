@@ -50,7 +50,7 @@ def validate(m):
     require(m['category'] in ('general', 'anime', 'sharp'), 'category')
     require(0 < t <= 1024 and p > 0 and t % p == 0 and 0 <= 2*o < t, 'tile geometry')
     require(s != 2 or p % 2 == 0, 'pixel unshuffle requires even input')
-    require(m['opset'] == 17 and m['precision'] == 'fp32' and m['allow_coreml'] is False, 'runtime policy')
+    require(m['opset'] == 17 and m['precision'] == 'fp32' and type(m['allow_coreml']) is bool, 'runtime policy')
     require(m['input_name'] != m['output_name'], 'tensor names')
     require(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*\.onnx', m['file']), 'unsafe file')
     url, digest = m['source'], m['source_sha256']
@@ -144,7 +144,12 @@ def metadata(models, folder, repo=None, tag=None):
                               **{k: m[k] for k in ('pad_multiple', 'fixed_tile_size', 'tile_overlap')}),
                    runtime={k: m[k] for k in ('precision', 'allow_coreml', 'input_name', 'output_name')})
         rows.append(row)
-        notices.append('\n'.join(m[k] for k in ('id', 'source', 'source_sha256', 'license', 'notice')))
+        notices.append(f"{m['name']} ({m['id']})\nSource: {m['source']}\n"
+                       f"Source SHA-256: {m['source_sha256']}\nONNX SHA-256: {digest}\n"
+                       f"Upstream license label: {m['license']}\n{m['notice']}")
     require(rows, 'empty release')
+    if any(m['license'] == 'BSD-3-Clause' for m in models):
+        license_file = Path(__file__).resolve().parents[1] / 'licenses' / 'Real-ESRGAN.txt'
+        notices.append(license_file.read_text(encoding='utf8').rstrip())
     return {'manifest.json': (json.dumps(rows, indent=2, ensure_ascii=False)+'\n').encode(),
             'NOTICES.txt': ('\n\n'.join(notices)+'\n').encode()}

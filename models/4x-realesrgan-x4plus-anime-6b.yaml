@@ -12,7 +12,7 @@ output_name: output
 fixed_tile_size: 256
 tile_overlap: 24
 pad_multiple: 1
-allow_coreml: false
+allow_coreml: true
 source: https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth
 source_sha256: f872d837d3c90ed2e05227bed711af5671a6fd1c9f7d7e91c911a61f155e99da
 license: BSD-3-Clause

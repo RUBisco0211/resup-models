@@ -12,7 +12,7 @@ output_name: output
 fixed_tile_size: 512
 tile_overlap: 48
 pad_multiple: 2
-allow_coreml: false
+allow_coreml: true
 source: https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth
 source_sha256: 49fafd45f8fd7aa8d31ab2a22d14d91b536c34494a5cfe31eb5d89c2fa266abb
 license: BSD-3-Clause

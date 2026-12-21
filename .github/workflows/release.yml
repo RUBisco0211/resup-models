@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r requirements/base.txt
       - name: Verify origin and download exact attempt
         env:
           ENABLED: ${{ secrets.MODEL_RELEASE_ENABLED }}
@@ -58,7 +58,7 @@ jobs:
           for file in dist/*; do
             gh attestation verify "$file" -R "$REPO" --signer-workflow "$REPO/.github/workflows/build.yml" --source-digest "$commit"
           done
-      - run: python release.py promote --run "$RUN" --ids "$IDS" --tag "$TAG" --repo "$REPO" --checksum "$CHECKSUM"
+      - run: python -m scripts promote --run "$RUN" --ids "$IDS" --tag "$TAG" --repo "$REPO" --checksum "$CHECKSUM"
       - name: Draft only
         env:
           GH_TOKEN: ${{ github.token }}

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import yaml
 
-from catalog import catalog, metadata, parse, select, validate
-from release import verify, report
+from scripts.catalog import catalog, metadata, parse, select, validate
+from scripts.release import verify, report
 
 
 class CatalogTests(unittest.TestCase):
@@ -39,7 +39,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(row['sha256'], hashlib.sha256(row['id'].encode()).hexdigest())
         self.assertNotEqual(row['sha256'], self.x2['source_sha256'])
         self.assertEqual(row['input']['pad_multiple'], 2)
-        self.assertIs(row['runtime']['allow_coreml'], False)
+        self.assertIs(row['runtime']['allow_coreml'], self.x2['allow_coreml'])
         self.assertEqual(row['url'], 'https://github.com/example/resup-models/releases/download/v1.0.0/'+row['file'])
         for name, data in files.items():
             (self.root / name).write_bytes(data)
@@ -72,7 +72,7 @@ class CatalogTests(unittest.TestCase):
     def test_invalid(self):
         for key, value in [('blocks', 6), ('blocks', 23.0), ('pad_multiple', 1), ('opset', 18),
                            ('fixed_tile_size', 511), ('tile_overlap', 256), ('tile_overlap', True),
-                           ('allow_coreml', True), ('source', 'https://example.invalid/latest'),
+                           ('allow_coreml', 1), ('source', 'https://example.invalid/latest'),
                            ('file', '../a.onnx'), ('source_sha256', None), ('source_review', None),
                            ('redistribution_review', None), ('notice', None), ('license', None)]:
             with self.subTest(key=key), self.assertRaises(ValueError):
@@ -117,6 +117,30 @@ class CatalogTests(unittest.TestCase):
         (self.root / self.x2['file']).write_bytes(b'changed')
         with self.assertRaises(ValueError):
             verify(self.models, folder=self.root, run='42')
+
+    def test_local_bundle(self):
+        from scripts.assemble import assemble
+        folder = self.root / 'candidate'
+        folder.mkdir()
+        m = self.x2
+        (folder / m['file']).write_bytes(b'fixture')
+        files = metadata([m], folder)
+        for name, data in files.items():
+            (folder / name).write_bytes(data)
+        for name, data in report([m], folder, '42', files).items():
+            (folder / name).write_bytes(data)
+        out = self.root / 'dist'
+        entries = {m['id']: dict(m, allow_coreml=False)}
+        assemble(entries, [folder], out)
+        row, = json.loads((out / 'manifest.json').read_bytes())
+        self.assertFalse(row['runtime']['allow_coreml'])
+        self.assertEqual(row['url'], '')
+        self.assertIn('Xintao Wang', (out / 'NOTICES.txt').read_text())
+        with self.assertRaises(ValueError):
+            assemble(entries, [folder, folder], self.root / 'duplicate')
+        (folder / m['file']).write_bytes(b'tampered')
+        with self.assertRaises(ValueError):
+            assemble(entries, [folder], self.root / 'invalid')
 
     def test_author_bytes(self):
         lite = dict(self.entries['4x-ultrasharp-v2-lite'])

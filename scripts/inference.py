@@ -3,7 +3,7 @@ import numpy as np
 import onnx
 import onnxruntime as ort
 
-from catalog import require
+from .catalog import require
 
 
 def sample(m):
@@ -18,7 +18,7 @@ def span_photo(m):
     from PIL import Image
 
     # NASA public-domain astronaut photo, scikit-image v0.24.0.
-    data = Path('fixtures/astronaut.png').read_bytes()
+    data = (Path(__file__).resolve().parents[1] / 'tests/fixtures/astronaut.png').read_bytes()
     require(hashlib.sha256(data).hexdigest() ==
             '88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5', 'photo checksum')
     with Image.open(io.BytesIO(data)) as image:
