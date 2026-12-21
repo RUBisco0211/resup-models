@@ -103,10 +103,21 @@ def check(m, path, reference=None):
     y, = session.run([out.name], {inp.name: x})
     size = m['scale'] * m['fixed_tile_size']
     require(y.shape == (1, 3, size, size) and y.dtype == np.float32, 'wrong output')
-    require(np.isfinite(y).all() and -2 <= y.min() < y.max() <= 3, 'implausible output')
+    print(m['id'], 'noise range', y.min(), y.max(), 'finite', np.isfinite(y).all(), flush=True)
+    if reference is not None:
+        print('PyTorch range', reference.min(), reference.max(), flush=True)
+    require(np.isfinite(y).all(), 'nonfinite output')
     if reference is not None:
         require(reference.shape == y.shape and np.isfinite(reference).all(), 'invalid reference')
         diff = np.abs(reference - y)
         print('MAE', diff.mean(), 'max error', diff.max())
         require(diff.mean() <= 1e-4 and diff.max() <= 1e-2, 'conversion mismatch')
-    print(m['id'], y.shape, y.min(), y.max(), 'CPU')
+    # Check image range separately from the full-amplitude noise stress test.
+    ramp = np.linspace(0, 1, m['fixed_tile_size'], dtype=np.float32)
+    image = np.empty_like(x)
+    image[0, 0], image[0, 1], image[0, 2] = ramp, ramp[:, None], 0.5
+    rgb, = session.run([out.name], {inp.name: image})
+    print(m['id'], 'RGB ramp range', rgb.min(), rgb.max(), flush=True)
+    require(rgb.shape == y.shape and np.isfinite(rgb).all() and -2 <= rgb.min() < rgb.max() <= 3,
+            'implausible ramp output')
+    require(-2 <= y.min() < y.max() <= 3, 'implausible noise output')
