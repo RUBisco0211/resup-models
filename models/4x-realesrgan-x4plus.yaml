@@ -17,8 +17,8 @@ source: https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRG
 source_sha256: 4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1
 license: BSD-3-Clause
 source_review: https://github.com/RUBisco0211/resup-models/actions/runs/50638235911
-artifact_review: https://github.com/RUBisco0211/resup-models/blob/main/PRIVATE-TEST.md
-redistribution_review: null
-notice: Xintao Wang et al. Real-ESRGAN; converted to ONNX for private testing only. Do not redistribute.
-status: candidate
-reason: Public redistribution of converted weights has not been reviewed.
+artifact_review: https://github.com/RUBisco0211/resup-models/blob/main/docs/UPSTREAM.md
+redistribution_review: https://github.com/RUBisco0211/resup-models/blob/main/docs/UPSTREAM.md
+notice: Real-ESRGAN by Xintao Wang et al., converted to FP32 ONNX by ResUp. https://github.com/xinntao/Real-ESRGAN
+status: ready
+reason: null
