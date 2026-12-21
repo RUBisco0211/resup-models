@@ -16,6 +16,8 @@ def main():
     for name in ('inspect', 'plan', 'build', 'verify', 'package', 'promote'):
         sub = commands.add_parser(name)
         sub.add_argument('--ids', required=True)
+        if name == 'plan':
+            sub.add_argument('--public', action='store_true', help='Require distribution approval before upload')
         if name == 'build':
             sub.add_argument('--fetch', action='store_true')
         if name in ('package', 'promote'):
@@ -33,7 +35,10 @@ def main():
         for k, m in sorted(entries.items()):
             print(k, m['status'], m['reason'] or '')
         return
-    models = select(entries, args.ids, {'inspect': 'inspect', 'promote': 'release'}.get(cmd, 'build'))
+    stage = {'inspect': 'inspect', 'promote': 'release'}.get(cmd, 'build')
+    if cmd == 'plan' and args.public:
+        stage = 'release'
+    models = select(entries, args.ids, stage)
     folder = Path('dist')
     if cmd == 'inspect':
         inspect_sources(models)
