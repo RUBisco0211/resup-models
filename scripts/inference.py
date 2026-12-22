@@ -46,7 +46,8 @@ def export(m, checkpoint, target):
         def forward(self, x):
             features = [x]
             for layer in (self.conv1, self.conv2, self.conv3, self.conv4):
-                features.append(act(layer(torch.cat(features, 1))))
+                inp = features[0] if len(features) == 1 else torch.cat(features, 1)
+                features.append(act(layer(inp)))
             return x + 0.2 * self.conv5(torch.cat(features, 1))
 
     class RRDB(nn.Module):
@@ -102,6 +103,10 @@ def check(m, path, reference=None):
     tensors = list(model.graph.initializer)
     for node in model.graph.node:
         require(not node.domain, 'custom operator')
+        require(
+            not (node.op_type == 'Concat' and len(node.input) < 2),
+            f'single-input Concat ({node.name}) fragments CoreML partitioning',
+        )
         for a in node.attribute:
             require(a.type not in (a.GRAPH, a.GRAPHS, a.SPARSE_TENSOR, a.SPARSE_TENSORS), 'nested graph or sparse data')
             if a.HasField('t'):
