@@ -1,6 +1,7 @@
 id: 4x-ultrasharp-v2-lite
 name: UltraSharp V2 Lite
 category: sharp
+tags: sharp,texture,general
 scale: 4
 file: 4x-UltraSharpV2_Lite_fp32_op17.onnx
 architecture: RealPLKSR

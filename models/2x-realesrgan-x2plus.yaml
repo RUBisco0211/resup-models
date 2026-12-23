@@ -1,6 +1,7 @@
 id: 2x-realesrgan-x2plus
 name: Real-ESRGAN x2plus
 category: general
+tags: photo,natural
 scale: 2
 file: RealESRGAN_x2plus.onnx
 architecture: RRDBNet

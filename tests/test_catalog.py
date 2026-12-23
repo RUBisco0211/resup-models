@@ -35,7 +35,8 @@ class CatalogTests(unittest.TestCase):
         rows = json.loads(files['manifest.json'])
         self.assertEqual([r['id'] for r in rows], sorted(m['id'] for m in self.models))
         row = rows[0]
-        self.assertEqual(set(row), set('id name category scale file url sha256 input runtime'.split()))
+        self.assertEqual(set(row), set('id name category tags scale file url sha256 input runtime'.split()))
+        self.assertEqual(row['tags'], self.x2['tags'].split(','))
         self.assertEqual(row['sha256'], hashlib.sha256(row['id'].encode()).hexdigest())
         self.assertNotEqual(row['sha256'], self.x2['source_sha256'])
         self.assertEqual(row['input']['pad_multiple'], 2)
@@ -71,6 +72,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_invalid(self):
         for key, value in [('blocks', 6), ('blocks', 23.0), ('pad_multiple', 1), ('opset', 18),
+                           ('tags', ''), ('tags', 'Photo'), ('tags', 'photo,photo'),
                            ('fixed_tile_size', 511), ('tile_overlap', 256), ('tile_overlap', True),
                            ('allow_coreml', 1), ('source', 'https://example.invalid/latest'),
                            ('file', '../a.onnx'), ('source_sha256', None), ('source_review', None),

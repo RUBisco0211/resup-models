@@ -34,7 +34,7 @@ def assemble(entries, folders, output):
                 key = row['id']
                 require(key in pending, f'duplicate or unexpected model: {key}')
                 m = pending.pop(key)
-                for field in m.keys() - {'status', 'reason', 'redistribution_review', 'allow_coreml', 'notice'}:
+                for field in m.keys() - {'status', 'reason', 'redistribution_review', 'allow_coreml', 'notice', 'tags'}:
                     require(old[field] == m[field], f'{key}: changed {field}')
                 name = m['file']
                 names.add(name)

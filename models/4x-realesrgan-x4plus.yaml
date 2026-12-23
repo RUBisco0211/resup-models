@@ -1,6 +1,7 @@
 id: 4x-realesrgan-x4plus
 name: Real-ESRGAN x4plus
 category: general
+tags: photo,restoration
 scale: 4
 file: RealESRGAN_x4plus.onnx
 architecture: RRDBNet

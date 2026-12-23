@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-FIELDS = set('''id name category scale file architecture blocks opset precision input_name
+FIELDS = set('''id name category tags scale file architecture blocks opset precision input_name
 output_name fixed_tile_size tile_overlap pad_multiple allow_coreml source source_sha256
 license source_review artifact_review redistribution_review notice status reason'''.split())
 
@@ -48,6 +48,9 @@ def validate(m):
     s, t, o, p = (m[k] for k in ('scale', 'fixed_tile_size', 'tile_overlap', 'pad_multiple'))
     require(s in (2, 4) and re.fullmatch(f'{s}x-[a-z0-9-]+', m['id']), 'scale/id')
     require(m['category'] in ('general', 'anime', 'sharp'), 'category')
+    tags = m['tags'].split(',')
+    require(1 <= len(tags) <= 5 and len(tags) == len(set(tags))
+            and all(re.fullmatch(r'[a-z0-9-]+', tag) for tag in tags), 'tags')
     require(0 < t <= 1024 and p > 0 and t % p == 0 and 0 <= 2*o < t, 'tile geometry')
     require(s != 2 or p % 2 == 0, 'pixel unshuffle requires even input')
     require(m['opset'] == 17 and m['precision'] == 'fp32' and type(m['allow_coreml']) is bool, 'runtime policy')
@@ -136,6 +139,7 @@ def metadata(models, folder, repo=None, tag=None):
         validate(m)
         require(m['status'] == 'ready' or (local and m['status'] == 'candidate'), 'blocked')
         row = {k: m[k] for k in ('id', 'name', 'category', 'scale', 'file')}
+        row['tags'] = m['tags'].split(',')
         digest = sha(folder / m['file'])
         if m['architecture'] == 'RealPLKSR':
             require(digest == m['source_sha256'], 'author ONNX changed')
