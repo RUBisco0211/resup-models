@@ -35,7 +35,9 @@ class CatalogTests(unittest.TestCase):
         rows = json.loads(files['manifest.json'])
         self.assertEqual([r['id'] for r in rows], sorted(m['id'] for m in self.models))
         row = rows[0]
-        self.assertEqual(set(row), set('id name category tags scale file url sha256 input runtime'.split()))
+        self.assertEqual(set(row), set('id name category tags scale file url source_url license sha256 input runtime'.split()))
+        self.assertEqual(row['source_url'], 'https://example.invalid/source')
+        self.assertEqual(row['license'], self.x2['license'])
         self.assertEqual(row['tags'], self.x2['tags'].split(','))
         self.assertEqual(row['sha256'], hashlib.sha256(row['id'].encode()).hexdigest())
         self.assertNotEqual(row['sha256'], self.x2['source_sha256'])

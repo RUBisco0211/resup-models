@@ -143,7 +143,10 @@ def metadata(models, folder, repo=None, tag=None):
         digest = sha(folder / m['file'])
         if m['architecture'] == 'RealPLKSR':
             require(digest == m['source_sha256'], 'author ONNX changed')
-        row.update(url='' if local else base + m['file'], sha256=digest,
+        row.update(url='' if local else base + m['file'],
+                   source_url=m['source_review'],
+                   license=m['license'],
+                   sha256=digest,
                    input=dict(color_order='RGB', norm_min=0.0, norm_max=1.0,
                               **{k: m[k] for k in ('pad_multiple', 'fixed_tile_size', 'tile_overlap')}),
                    runtime={k: m[k] for k in ('precision', 'allow_coreml', 'input_name', 'output_name')})
